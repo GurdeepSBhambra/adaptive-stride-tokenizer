@@ -1,0 +1,539 @@
+{
+  "parameters": {
+    "neural:MLP": {
+      "selector_type": "neural:MLP",
+      "vocab_size": 102,
+      "chunk_length": 16,
+      "selector_d_model": 128,
+      "out_d_model": 256,
+      "bias": false,
+      "selector_embeddings_head": 1008,
+      "selector_routing_head": 51472,
+      "router_total_pass1": 52480,
+      "out_embeddings_head": 2400,
+      "tokenizer_total": 54880,
+      "downstream_classifier_head": 266496,
+      "end_to_end_total": 321376,
+      "layers": [
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.context_pos_embeddings",
+          "shape": [
+            1,
+            16,
+            128
+          ],
+          "numel": 2048,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.mlp_norm.weight",
+          "shape": [
+            128
+          ],
+          "numel": 128,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.mlp_layer.weight",
+          "shape": [
+            128,
+            128
+          ],
+          "numel": 16384,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.final_norm.weight",
+          "shape": [
+            128
+          ],
+          "numel": 128,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.routing_proj.weight",
+          "shape": [
+            16,
+            2048
+          ],
+          "numel": 32768,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.routing_proj.bias",
+          "shape": [
+            16
+          ],
+          "numel": 16,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.embeddings_head.char_embeddings.weight",
+          "shape": [
+            102,
+            8
+          ],
+          "numel": 816,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.embeddings_head.char_conv1d.weight",
+          "shape": [
+            8,
+            8,
+            3
+          ],
+          "numel": 192,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.out_embeddings_head.char_embeddings.weight",
+          "shape": [
+            102,
+            16
+          ],
+          "numel": 1632,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.out_embeddings_head.char_conv1d.weight",
+          "shape": [
+            16,
+            16,
+            3
+          ],
+          "numel": 768,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.norm.weight",
+          "shape": [
+            256
+          ],
+          "numel": 256,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.linear1.weight",
+          "shape": [
+            1024,
+            256
+          ],
+          "numel": 262144,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.linear2.weight",
+          "shape": [
+            4,
+            1024
+          ],
+          "numel": 4096,
+          "master_dtype": "float32"
+        }
+      ]
+    },
+    "neural:CONV": {
+      "selector_type": "neural:CONV",
+      "vocab_size": 102,
+      "chunk_length": 16,
+      "selector_d_model": 128,
+      "out_d_model": 256,
+      "bias": false,
+      "selector_embeddings_head": 1008,
+      "selector_routing_head": 84240,
+      "router_total_pass1": 85248,
+      "out_embeddings_head": 2400,
+      "tokenizer_total": 87648,
+      "downstream_classifier_head": 266496,
+      "end_to_end_total": 354144,
+      "layers": [
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.context_pos_embeddings",
+          "shape": [
+            1,
+            16,
+            128
+          ],
+          "numel": 2048,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.norm.weight",
+          "shape": [
+            128
+          ],
+          "numel": 128,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.conv.weight",
+          "shape": [
+            128,
+            128,
+            3
+          ],
+          "numel": 49152,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.final_norm.weight",
+          "shape": [
+            128
+          ],
+          "numel": 128,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.routing_proj.weight",
+          "shape": [
+            16,
+            2048
+          ],
+          "numel": 32768,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.neural_selector.routing_proj.bias",
+          "shape": [
+            16
+          ],
+          "numel": 16,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.embeddings_head.char_embeddings.weight",
+          "shape": [
+            102,
+            8
+          ],
+          "numel": 816,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.chunk_selector.embeddings_head.char_conv1d.weight",
+          "shape": [
+            8,
+            8,
+            3
+          ],
+          "numel": 192,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.out_embeddings_head.char_embeddings.weight",
+          "shape": [
+            102,
+            16
+          ],
+          "numel": 1632,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.tokenizer.out_embeddings_head.char_conv1d.weight",
+          "shape": [
+            16,
+            16,
+            3
+          ],
+          "numel": 768,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.norm.weight",
+          "shape": [
+            256
+          ],
+          "numel": 256,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.linear1.weight",
+          "shape": [
+            1024,
+            256
+          ],
+          "numel": 262144,
+          "master_dtype": "float32"
+        },
+        {
+          "name": "classifier.linear2.weight",
+          "shape": [
+            4,
+            1024
+          ],
+          "numel": 4096,
+          "master_dtype": "float32"
+        }
+      ]
+    }
+  },
+  "scaling": [
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 512,
+      "chunk_length": 16,
+      "pruner_steps": 64,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 4188164,
+      "autograd_2pass_mib": 3.9941444396972656,
+      "autograd_1pass_bytes": 21303168,
+      "autograd_1pass_mib": 20.3162841796875,
+      "pass1_fwd_flops": 352321536,
+      "pass2_fwd_flops": 69206016,
+      "pass2_bwd_flops": 138412032,
+      "total_2pass_flops": 559939584,
+      "total_2pass_gflops": 0.559939584,
+      "total_1pass_flops": 1132462080,
+      "total_1pass_gflops": 1.13246208
+    },
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 1024,
+      "chunk_length": 16,
+      "pruner_steps": 128,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 8276100,
+      "autograd_2pass_mib": 7.892704010009766,
+      "autograd_1pass_bytes": 42506112,
+      "autograd_1pass_mib": 40.5369873046875,
+      "pass1_fwd_flops": 704643072,
+      "pass2_fwd_flops": 138412032,
+      "pass2_bwd_flops": 276824064,
+      "total_2pass_flops": 1119879168,
+      "total_2pass_gflops": 1.119879168,
+      "total_1pass_flops": 2264924160,
+      "total_1pass_gflops": 2.26492416
+    },
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 2048,
+      "chunk_length": 16,
+      "pruner_steps": 256,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 16451972,
+      "autograd_2pass_mib": 15.689823150634766,
+      "autograd_1pass_bytes": 84912000,
+      "autograd_1pass_mib": 80.9783935546875,
+      "pass1_fwd_flops": 1409286144,
+      "pass2_fwd_flops": 276824064,
+      "pass2_bwd_flops": 553648128,
+      "total_2pass_flops": 2239758336,
+      "total_2pass_gflops": 2.239758336,
+      "total_1pass_flops": 4529848320,
+      "total_1pass_gflops": 4.52984832
+    },
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 4096,
+      "chunk_length": 16,
+      "pruner_steps": 512,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 32803716,
+      "autograd_2pass_mib": 31.284061431884766,
+      "autograd_1pass_bytes": 169723776,
+      "autograd_1pass_mib": 161.8612060546875,
+      "pass1_fwd_flops": 2818572288,
+      "pass2_fwd_flops": 553648128,
+      "pass2_bwd_flops": 1107296256,
+      "total_2pass_flops": 4479516672,
+      "total_2pass_gflops": 4.479516672,
+      "total_1pass_flops": 9059696640,
+      "total_1pass_gflops": 9.05969664
+    },
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 8192,
+      "chunk_length": 16,
+      "pruner_steps": 1024,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 65507204,
+      "autograd_2pass_mib": 62.472537994384766,
+      "autograd_1pass_bytes": 339347328,
+      "autograd_1pass_mib": 323.6268310546875,
+      "pass1_fwd_flops": 5637144576,
+      "pass2_fwd_flops": 1107296256,
+      "pass2_bwd_flops": 2214592512,
+      "total_2pass_flops": 8959033344,
+      "total_2pass_gflops": 8.959033344,
+      "total_1pass_flops": 18119393280,
+      "total_1pass_gflops": 18.11939328
+    },
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 16384,
+      "chunk_length": 16,
+      "pruner_steps": 2048,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 130914180,
+      "autograd_2pass_mib": 124.84949111938477,
+      "autograd_1pass_bytes": 678594432,
+      "autograd_1pass_mib": 647.1580810546875,
+      "pass1_fwd_flops": 11274289152,
+      "pass2_fwd_flops": 2214592512,
+      "pass2_bwd_flops": 4429185024,
+      "total_2pass_flops": 17918066688,
+      "total_2pass_gflops": 17.918066688,
+      "total_1pass_flops": 36238786560,
+      "total_1pass_gflops": 36.23878656
+    },
+    {
+      "selector_type": "neural:MLP",
+      "batch_size": 1,
+      "seq_len": 32768,
+      "chunk_length": 16,
+      "pruner_steps": 4096,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 261728132,
+      "autograd_2pass_mib": 249.60339736938477,
+      "autograd_1pass_bytes": 1357088640,
+      "autograd_1pass_mib": 1294.2205810546875,
+      "pass1_fwd_flops": 22548578304,
+      "pass2_fwd_flops": 4429185024,
+      "pass2_bwd_flops": 8858370048,
+      "total_2pass_flops": 35836133376,
+      "total_2pass_gflops": 35.836133376,
+      "total_1pass_flops": 72477573120,
+      "total_1pass_gflops": 72.47757312
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 512,
+      "chunk_length": 16,
+      "pruner_steps": 64,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 4253700,
+      "autograd_2pass_mib": 4.056644439697266,
+      "autograd_1pass_bytes": 21368704,
+      "autograd_1pass_mib": 20.3787841796875,
+      "pass1_fwd_flops": 889192448,
+      "pass2_fwd_flops": 136314880,
+      "pass2_bwd_flops": 272629760,
+      "total_2pass_flops": 1298137088,
+      "total_2pass_gflops": 1.298137088,
+      "total_1pass_flops": 2743074816,
+      "total_1pass_gflops": 2.743074816
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 1024,
+      "chunk_length": 16,
+      "pruner_steps": 128,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 8341636,
+      "autograd_2pass_mib": 7.955204010009766,
+      "autograd_1pass_bytes": 42571648,
+      "autograd_1pass_mib": 40.5994873046875,
+      "pass1_fwd_flops": 1778384896,
+      "pass2_fwd_flops": 272629760,
+      "pass2_bwd_flops": 545259520,
+      "total_2pass_flops": 2596274176,
+      "total_2pass_gflops": 2.596274176,
+      "total_1pass_flops": 5486149632,
+      "total_1pass_gflops": 5.486149632
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 2048,
+      "chunk_length": 16,
+      "pruner_steps": 256,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 16517508,
+      "autograd_2pass_mib": 15.752323150634766,
+      "autograd_1pass_bytes": 84977536,
+      "autograd_1pass_mib": 81.0408935546875,
+      "pass1_fwd_flops": 3556769792,
+      "pass2_fwd_flops": 545259520,
+      "pass2_bwd_flops": 1090519040,
+      "total_2pass_flops": 5192548352,
+      "total_2pass_gflops": 5.192548352,
+      "total_1pass_flops": 10972299264,
+      "total_1pass_gflops": 10.972299264
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 4096,
+      "chunk_length": 16,
+      "pruner_steps": 512,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 32869252,
+      "autograd_2pass_mib": 31.346561431884766,
+      "autograd_1pass_bytes": 169789312,
+      "autograd_1pass_mib": 161.9237060546875,
+      "pass1_fwd_flops": 7113539584,
+      "pass2_fwd_flops": 1090519040,
+      "pass2_bwd_flops": 2181038080,
+      "total_2pass_flops": 10385096704,
+      "total_2pass_gflops": 10.385096704,
+      "total_1pass_flops": 21944598528,
+      "total_1pass_gflops": 21.944598528
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 8192,
+      "chunk_length": 16,
+      "pruner_steps": 1024,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 65572740,
+      "autograd_2pass_mib": 62.535037994384766,
+      "autograd_1pass_bytes": 339412864,
+      "autograd_1pass_mib": 323.6893310546875,
+      "pass1_fwd_flops": 14227079168,
+      "pass2_fwd_flops": 2181038080,
+      "pass2_bwd_flops": 4362076160,
+      "total_2pass_flops": 20770193408,
+      "total_2pass_gflops": 20.770193408,
+      "total_1pass_flops": 43889197056,
+      "total_1pass_gflops": 43.889197056
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 16384,
+      "chunk_length": 16,
+      "pruner_steps": 2048,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 130979716,
+      "autograd_2pass_mib": 124.91199111938477,
+      "autograd_1pass_bytes": 678659968,
+      "autograd_1pass_mib": 647.2205810546875,
+      "pass1_fwd_flops": 28454158336,
+      "pass2_fwd_flops": 4362076160,
+      "pass2_bwd_flops": 8724152320,
+      "total_2pass_flops": 41540386816,
+      "total_2pass_gflops": 41.540386816,
+      "total_1pass_flops": 87778394112,
+      "total_1pass_gflops": 87.778394112
+    },
+    {
+      "selector_type": "neural:CONV",
+      "batch_size": 1,
+      "seq_len": 32768,
+      "chunk_length": 16,
+      "pruner_steps": 4096,
+      "compression_ratio": 8.0,
+      "autograd_2pass_bytes": 261793668,
+      "autograd_2pass_mib": 249.66589736938477,
+      "autograd_1pass_bytes": 1357154176,
+      "autograd_1pass_mib": 1294.2830810546875,
+      "pass1_fwd_flops": 56908316672,
+      "pass2_fwd_flops": 8724152320,
+      "pass2_bwd_flops": 17448304640,
+      "total_2pass_flops": 83080773632,
+      "total_2pass_gflops": 83.080773632,
+      "total_1pass_flops": 175556788224,
+      "total_1pass_gflops": 175.556788224
+    }
+  ]
+}

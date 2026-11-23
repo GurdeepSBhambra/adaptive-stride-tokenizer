@@ -1,0 +1,24 @@
+{
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "pytorch_version": "2.15.0+cu132",
+  "cuda_available": true,
+  "cuda_version": "13.2",
+  "cudnn_version": 92600,
+  "gpu_names": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "gpu_capabilities": [
+    [
+      12,
+      0
+    ]
+  ],
+  "cudnn_enabled": true,
+  "cudnn_deterministic": false,
+  "cudnn_benchmark": false,
+  "cudnn_allow_tf32": true,
+  "cuda_matmul_allow_tf32": false,
+  "float32_matmul_precision": "highest",
+  "deterministic_algorithms": false,
+  "default_dtype": "torch.float32"
+}

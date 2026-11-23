@@ -1,0 +1,71 @@
+# ==========================================
+# Local Archives, Logs & Scratch Checkpoints
+# ==========================================
+# Remove *.zip only if you intentionally commit a zip archive instead of unpacked folders
+*.zip
+*.tar.gz
+*.log
+*.ckpt
+*.safetensors
+
+# ==========================================
+# PyTorch, Lightning, Triton & HF Caches
+# ==========================================
+lightning_logs/
+tensorboard_logs/
+wandb/
+.triton/
+.torch_inductor/
+torchinductor_*/
+.hf_cache/
+hf_cache/
+
+# ==========================================
+# Python Bytecode, Build & Tool Artifacts
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+wheels/
+pip-wheel-metadata/
+*.egg-info/
+src/*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Virtual Environments & Local Env Vars
+# ==========================================
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# ==========================================
+# Notebooks & Editor Directories
+# ==========================================
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# OS Metadata (macOS, Linux, Windows)
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/
+Thumbs.db
+Desktop.ini
+*~
+.directory
+.Trash-*
