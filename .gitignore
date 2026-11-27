@@ -1,7 +1,6 @@
 # ==========================================
 # Local Archives, Logs & Scratch Checkpoints
 # ==========================================
-# Remove *.zip only if you intentionally commit a zip archive instead of unpacked folders
 *.zip
 *.tar.gz
 *.log
