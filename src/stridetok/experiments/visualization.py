@@ -624,10 +624,7 @@ class TokenizationTest:
 
         pred_part = ""
         if res.get("pred_label_name") is not None:
-            pred_part = (
-                f"  |  Pred: {_fmt_lbl(res['pred_label_name'])} "
-                f"({res['pred_confidence'] * 100:.1f}%)"
-            )
+            pred_part = f"  |  Pred: {_fmt_lbl(res['pred_label_name'])}"
         target_part = (
             f"  |  Target: {_fmt_lbl(res['target_label_name'])}"
             if res.get("target_label_name") is not None
@@ -638,9 +635,20 @@ class TokenizationTest:
             if res.get("sample_idx") is not None
             else "custom"
         )
+        sel_raw = str(res["selector_type"])
+        if sel_raw.startswith("fixed:"):
+            sel_disp = f"Fixed ({sel_raw.split(':')[1]}) Selector"
+        elif sel_raw.startswith("random"):
+            sel_disp = "Random Selector"
+        elif sel_raw == "neural:MLP":
+            sel_disp = "MLP Selector"
+        elif sel_raw == "neural:CONV":
+            sel_disp = "Conv Selector"
+        else:
+            sel_disp = f"{sel_raw} Selector"
 
         header = (
-            f"{res['selector_type']}  |  {res['dataset']} ({res['split']} {idx_part})  |  "
+            f"{sel_disp}  |  {res['dataset']} ({res['split']} {idx_part})  |  "
             f"Active Chunks: {res['active_chunks']}/{res['pruner_steps']} "
             f"({res['effective_compression']}x, {res['covered_chars']}/{valid_len} chars)  |  "
             f"Stride: {res['stride_mean']:.2f}±{res['stride_std']:.2f}"

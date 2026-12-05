@@ -633,21 +633,6 @@ class TrainingResourceBenchmark:
         x_ticks = sorted({int(r["seq_len"]) for r in plot_rows})
         selectors = list(dict.fromkeys(str(r["selector_type"]) for r in plot_rows))
 
-        ref_rows = sorted(
-            [r for r in plot_rows if r["selector_type"] == selectors[0]],
-            key=lambda x: int(x["seq_len"]),
-        )
-        v_ref = (
-            float(ref_rows[0]["autograd_1pass_bytes"])
-            if y_mode == "relative"
-            else float(1024**2)
-        )
-        f_ref = (
-            float(ref_rows[0]["total_1pass_flops"])
-            if y_mode == "relative"
-            else 1e9
-        )
-
         style_map = {
             "neural:MLP": {
                 "color": "#1D4ED8",
@@ -655,7 +640,7 @@ class TrainingResourceBenchmark:
                 "ms": 7.2,
                 "lw": 2.8,
                 "zorder": 3,
-                "label": "StrideTok-Mini (MLP)",
+                "label": "StrideTok (MLP)",
             },
             "neural:CONV": {
                 "color": "#DC2626",
@@ -663,7 +648,7 @@ class TrainingResourceBenchmark:
                 "ms": 4.3,
                 "lw": 1.3,
                 "zorder": 4,
-                "label": "StrideTok-Mini (CONV)",
+                "label": "StrideTok (Conv)",
             },
         }
 
@@ -675,17 +660,20 @@ class TrainingResourceBenchmark:
                 [r for r in plot_rows if r["selector_type"] == sel],
                 key=lambda x: int(x["seq_len"]),
             )
+
+            v_ref = (
+                float(rows[0]["autograd_2pass_bytes"])
+                if y_mode == "relative"
+                else float(1024**2)
+            )
+            f_ref = (
+                float(rows[0]["total_2pass_flops"])
+                if y_mode == "relative"
+                else 1e9
+            )
+
             xs = [int(r["seq_len"]) for r in rows]
             st = style_map.get(sel, style_map["neural:MLP"])
-
-            valid_1p = [r for r in rows if not math.isnan(float(r["autograd_1pass_bytes"]))]
-            ref_last = valid_1p[-1] if valid_1p else rows[-1]
-            v_saved = (
-                1.0 - float(ref_last["autograd_2pass_bytes"]) / float(ref_last["autograd_1pass_bytes"])
-            ) * 100.0
-            f_saved = (
-                1.0 - float(ref_last["total_2pass_flops"]) / float(ref_last["total_1pass_flops"])
-            ) * 100.0
 
             v_1p = [float(r["autograd_1pass_bytes"]) / v_ref for r in rows]
             v_2p = [float(r["autograd_2pass_bytes"]) / v_ref for r in rows]
@@ -704,7 +692,7 @@ class TrainingResourceBenchmark:
                 markersize=st["ms"],
                 alpha=0.80,
                 zorder=st["zorder"],
-                label=f"{st['label']} (1-Pass Dense)",
+                label=f"{st['label']} (1-Pass)",
             )
             ax_vram.plot(
                 xs,
@@ -715,7 +703,7 @@ class TrainingResourceBenchmark:
                 marker=st["marker"],
                 markersize=st["ms"],
                 zorder=st["zorder"] + 2,
-                label=f"{st['label']} (2-Pass, −{v_saved:.1f}%)",
+                label=f"{st['label']} (2-Pass)",
             )
 
             ax_flops.plot(
@@ -730,7 +718,7 @@ class TrainingResourceBenchmark:
                 markersize=st["ms"],
                 alpha=0.80,
                 zorder=st["zorder"],
-                label=f"{st['label']} (1-Pass Dense)",
+                label=f"{st['label']} (1-Pass)",
             )
             ax_flops.plot(
                 xs,
@@ -741,7 +729,7 @@ class TrainingResourceBenchmark:
                 marker=st["marker"],
                 markersize=st["ms"],
                 zorder=st["zorder"] + 2,
-                label=f"{st['label']} (2-Pass, −{f_saved:.1f}%)",
+                label=f"{st['label']} (2-Pass)",
             )
 
         for ax in (ax_vram, ax_flops):
@@ -769,6 +757,8 @@ class TrainingResourceBenchmark:
             ax.xaxis.set_minor_locator(ticker.NullLocator())
 
             if y_mode == "relative":
+                _, y_hi = ax.get_ylim()
+                ax.set_yticks([1.0 if t == 0 else t for t in ax.get_yticks() if 0 <= t <= y_hi])
                 ax.yaxis.set_major_formatter(
                     ticker.FuncFormatter(lambda val, _: f"{val:g}×")
                 )
@@ -784,25 +774,26 @@ class TrainingResourceBenchmark:
             )
 
         if y_mode == "relative":
+            ref_s = x_ticks[0]
             ax_vram.set_ylabel(
-                f"Relative Autograd VRAM",
+                f"Training Memory Relative to 2-Pass at S = {ref_s}",
                 fontsize=9.0,
                 fontweight="bold",
             )
             ax_flops.set_ylabel(
-                f"Relative Training FLOPs",
+                f"Training Compute Relative to 2-Pass at S = {ref_s}",
                 fontsize=9.0,
                 fontweight="bold",
             )
         else:
             b_sz = int(plot_rows[0]["batch_size"])
             ax_vram.set_ylabel(
-                f"PyTorch Autograd Saved VRAM (MiB, B={b_sz})",
+                f"Training Memory (MiB, B={b_sz})",
                 fontsize=9.6,
                 fontweight="bold",
             )
             ax_flops.set_ylabel(
-                f"Total Training Compute (GFLOPs, B={b_sz})",
+                f"Training Compute (GFLOPs, B={b_sz})",
                 fontsize=9.6,
                 fontweight="bold",
             )
