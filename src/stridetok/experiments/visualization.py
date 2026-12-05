@@ -622,19 +622,15 @@ class TokenizationTest:
         def _fmt_lbl(val):
             return f"Class {val}" if str(val).isdigit() else str(val)
 
-        pred_part = ""
-        if res.get("pred_label_name") is not None:
-            pred_part = f"  |  Pred: {_fmt_lbl(res['pred_label_name'])}"
-        target_part = (
-            f"  |  Target: {_fmt_lbl(res['target_label_name'])}"
-            if res.get("target_label_name") is not None
-            else ""
-        )
-        idx_part = (
-            f"#{res['sample_idx']}"
-            if res.get("sample_idx") is not None
-            else "custom"
-        )
+        ds_map = {
+            "ag_news": "AG News",
+            "human_nontata_promoters": "Human Non-TATA Promoters",
+            "coding_vs_intergenomic": "Coding vs. Intergenomic",
+            "string_in_haystack": "String-in-a-Haystack",
+        }
+        ds_raw = str(res["dataset"])
+        ds_disp = ds_map.get(ds_raw, ds_raw)
+
         sel_raw = str(res["selector_type"])
         if sel_raw.startswith("fixed:"):
             sel_disp = f"Fixed ({sel_raw.split(':')[1]}) Selector"
@@ -647,14 +643,21 @@ class TokenizationTest:
         else:
             sel_disp = f"{sel_raw} Selector"
 
+        lbl_parts = []
+        if res.get("target_label_name") is not None:
+            lbl_parts.append(f"Target: {_fmt_lbl(res['target_label_name'])}")
+        if res.get("pred_label_name") is not None:
+            lbl_parts.append(f"Pred: {_fmt_lbl(res['pred_label_name'])}")
+        lbl_suffix = ("  |  " + "  |  ".join(lbl_parts)) if lbl_parts else ""
+
         header = (
-            f"{sel_disp}  |  {res['dataset']} ({res['split']} {idx_part})  |  "
+            f"{sel_disp}  |  {ds_disp}\n"
             f"Active Chunks: {res['active_chunks']}/{res['pruner_steps']} "
-            f"({res['effective_compression']}x, {res['covered_chars']}/{valid_len} chars)  |  "
+            f"({res['effective_compression']:.2f}×, {res['covered_chars']}/{valid_len} chars)  |  "
             f"Stride: {res['stride_mean']:.2f}±{res['stride_std']:.2f}"
-            f"{target_part}{pred_part}"
+            f"{lbl_suffix}"
         )
-        ax.set_title(header, loc="left", fontsize=9.8, fontweight="bold", pad=6)
+        ax.set_title(header, loc="center", fontsize=9.8, fontweight="bold", pad=6)
 
         ax.set_xlim(-2.4, chars_per_line + 0.4)
         ax.set_ylim((num_lines - 1) * row_pitch + 0.74, -0.60)
@@ -790,13 +793,13 @@ class TokenizationTest:
             ax_hist.grid(axis="y", linestyle=":", alpha=0.4)
 
         else:
-            total_h = sum(ribbon_heights) + 0.85
+            total_h = sum(ribbon_heights) + 1.15
             fig = plt.figure(figsize=(fig_width, total_h), dpi=dpi)
             gs = fig.add_gridspec(
                 len(results) + 1,
                 1,
                 height_ratios=[*ribbon_heights, 0.22],
-                hspace=0.40,
+                hspace=0.48,
             )
             for i, res in enumerate(results):
                 ax = fig.add_subplot(gs[i, 0])
