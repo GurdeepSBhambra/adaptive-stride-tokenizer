@@ -1,15 +1,9 @@
-# ==========================================
-# Local Archives, Logs & Scratch Checkpoints
-# ==========================================
 *.zip
 *.tar.gz
 *.log
 *.ckpt
 *.safetensors
 
-# ==========================================
-# PyTorch, Lightning, Triton & HF Caches
-# ==========================================
 lightning_logs/
 tensorboard_logs/
 wandb/
@@ -19,9 +13,6 @@ torchinductor_*/
 .hf_cache/
 hf_cache/
 
-# ==========================================
-# Python Bytecode, Build & Tool Artifacts
-# ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
@@ -37,27 +28,18 @@ src/*.egg-info/
 .mypy_cache/
 .ruff_cache/
 
-# ==========================================
-# Virtual Environments & Local Env Vars
-# ==========================================
 .venv/
 venv/
 env/
 .env
 .env.*
 
-# ==========================================
-# Notebooks & Editor Directories
-# ==========================================
 .ipynb_checkpoints/
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# ==========================================
-# OS Metadata (macOS, Linux, Windows)
-# ==========================================
 .DS_Store
 .AppleDouble
 .LSOverride
