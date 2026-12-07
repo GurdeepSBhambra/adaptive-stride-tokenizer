@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use StrideTok in your research, please cite the accompanying preprint."
+title: "Adaptive Stride Tokenizer (StrideTok)"
+version: "0.1.0"
+date-released: "2026-12-08"
+license: "Apache-2.0"
+repository-code: "https://github.com/GurdeepSBhambra/adaptive-stride-tokenizer"
+authors:
+  - family-names: "Bhambra"
+    given-names: "Gurdeep Singh"
+    affiliation: "Independent Researcher"
+keywords:
+  - tokenization
+  - adaptive-tokenization
+  - dynamic-tokenization
+  - sequence-compression
+  - pytorch
+  - triton
+preferred-citation:
+  type: generic
+  title: "Adaptive Stride Tokenizer: Learning Discrete Variable-Length Sequence Compression Jointly with Downstream Tasks"
+  authors:
+    - family-names: "Bhambra"
+      given-names: "Gurdeep Singh"
+      affiliation: "Independent Researcher"
+  year: 2026
+  month: 12
+  publisher:
+    name: "Zenodo"
+  doi: "10.5281/zenodo.24947632"
+  url: "https://doi.org/10.5281/zenodo.24947632"
