@@ -1,10 +1,11 @@
 # Adaptive Stride Tokenizer (StrideTok)
 
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-B31B1B.svg)](assets/AdaptiveStrideTokenizer.pdf)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24947632.svg)](https://doi.org/10.5281/zenodo.24947632)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB.svg)](pyproject.toml)
 
-Official PyTorch and Triton implementation for **Adaptive Stride Tokenizer: Learning Discrete Variable-Length Sequence Compression Jointly with Downstream Tasks**.
+Official PyTorch and Triton implementation for **[Adaptive Stride Tokenizer: Learning Discrete Variable-Length Sequence Compression Jointly with Downstream Tasks](assets/AdaptiveStrideTokenizer.pdf)**.
 
 **StrideTok** is a compact, end-to-end neural interface that learns discrete, variable-length sequence compression directly from downstream task gradients without static offline vocabularies, auxiliary boundary networks, or boundary labels.
 
