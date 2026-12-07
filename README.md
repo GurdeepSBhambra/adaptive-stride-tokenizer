@@ -41,7 +41,7 @@ On unspaced DNA strands ($L = 8, K = 64$), the same module adapts stride dispers
 ### Two-Pass Memory and Compute Scaling
 
 <p align="center">
-  <img src="assets/relative_stride_scaling.png" width="100%" alt="Two-Pass vs Single-Pass Scaling">
+  <img src="assets/stridetok_relative_scaling.png" width="100%" alt="Two-Pass vs Single-Pass Scaling">
 </p>
 
 Decoupling Pass-1 trajectory discovery over $B \times S$ from Pass-2 differentiation over $B \times K$ bounds retained activation memory by $K$ rather than raw sequence length $S$. At $S = 32{,}768$ under 8× compression ($L = 16, K = 4{,}096$), two-pass sparse recomputation cuts retained tokenizer activation memory by **80.7%** and reduces total tokenizer training compute by **50.6%** (MLP) and **52.7%** (Conv) relative to single-pass execution.
