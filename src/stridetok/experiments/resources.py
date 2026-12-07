@@ -610,7 +610,43 @@ class TrainingResourceBenchmark:
                 )
 
     @staticmethod
+    def _configure_log2_y_axis(
+        ax: plt.Axes,
+        y_values: list[float],
+        y_mode: str,
+    ) -> None:
+        finite_vals = [v for v in y_values if math.isfinite(v) and v > 0.0]
+        ax.set_yscale("log", base=2)
+        if not finite_vals:
+            return
+
+        y_min, y_max = min(finite_vals), max(finite_vals)
+        pad_lo = 2.0 ** (math.log2(y_min) - 0.35)
+        pad_hi = 2.0 ** (math.log2(y_max) + 0.35)
+        ax.set_ylim(pad_lo, pad_hi)
+
+        min_exp = int(math.floor(math.log2(pad_lo)))
+        max_exp = int(math.ceil(math.log2(pad_hi)))
+        y_ticks = [
+            2.0 ** e
+            for e in range(min_exp, max_exp + 1)
+            if pad_lo <= (2.0 ** e) <= pad_hi
+        ]
+        if len(y_ticks) > 10:
+            y_ticks = y_ticks[::2]
+        if not y_ticks:
+            y_ticks = [2.0 ** int(round(math.log2(y_min)))]
+
+        ax.yaxis.set_major_locator(ticker.FixedLocator(y_ticks))
+        ax.yaxis.set_minor_locator(ticker.NullLocator())
+        suffix = "×" if y_mode == "relative" else ""
+        ax.yaxis.set_major_formatter(
+            ticker.FuncFormatter(lambda val, _, s=suffix: f"{val:g}{s}")
+        )
+
+    @classmethod
     def plot(
+        cls,
         results: list[dict[str, object]],
         seq_lengths: list[int] | None = None,
         y_mode: str = "relative",  # "relative" (× S=512 baseline) | "raw"
@@ -619,8 +655,13 @@ class TrainingResourceBenchmark:
         figsize: tuple[float, float] = (11.6, 4.1),
         dpi: int = 300,
         save_path: str | None = None,
-        show: bool = True
+        show: bool = True,
     ) -> plt.Figure:
+        if y_mode not in ("relative", "raw"):
+            raise ValueError(
+                f"Expected y_mode to be 'relative' or 'raw', got {y_mode!r}"
+            )
+
         if seq_lengths is not None:
             allowed = {int(s) for s in seq_lengths}
             plot_rows = [r for r in results if int(r["seq_len"]) in allowed]
@@ -652,165 +693,178 @@ class TrainingResourceBenchmark:
             },
         }
 
-        fig, (ax_vram, ax_flops) = plt.subplots(1, 2, figsize=figsize, dpi=dpi)
-        fig.patch.set_facecolor("#FFFFFF")
+        with plt.rc_context({"pdf.fonttype": 42, "ps.fonttype": 42}):
+            fig, (ax_vram, ax_flops) = plt.subplots(1, 2, figsize=figsize, dpi=dpi)
+            fig.patch.set_facecolor("#FFFFFF")
 
-        for sel in selectors:
-            rows = sorted(
-                [r for r in plot_rows if r["selector_type"] == sel],
-                key=lambda x: int(x["seq_len"]),
-            )
+            all_vram_vals: list[float] = []
+            all_flop_vals: list[float] = []
 
-            v_ref = (
-                float(rows[0]["autograd_2pass_bytes"])
-                if y_mode == "relative"
-                else float(1024**2)
-            )
-            f_ref = (
-                float(rows[0]["total_2pass_flops"])
-                if y_mode == "relative"
-                else 1e9
-            )
-
-            xs = [int(r["seq_len"]) for r in rows]
-            st = style_map.get(sel, style_map["neural:MLP"])
-
-            v_1p = [float(r["autograd_1pass_bytes"]) / v_ref for r in rows]
-            v_2p = [float(r["autograd_2pass_bytes"]) / v_ref for r in rows]
-            f_1p = [float(r["total_1pass_flops"]) / f_ref for r in rows]
-            f_2p = [float(r["total_2pass_flops"]) / f_ref for r in rows]
-
-            ax_vram.plot(
-                xs,
-                v_1p,
-                color=st["color"],
-                linestyle="--",
-                linewidth=st["lw"],
-                marker=st["marker"],
-                markerfacecolor="#FFFFFF",
-                markeredgewidth=1.4,
-                markersize=st["ms"],
-                alpha=0.80,
-                zorder=st["zorder"],
-                label=f"{st['label']} (1-Pass)",
-            )
-            ax_vram.plot(
-                xs,
-                v_2p,
-                color=st["color"],
-                linestyle="-",
-                linewidth=st["lw"],
-                marker=st["marker"],
-                markersize=st["ms"],
-                zorder=st["zorder"] + 2,
-                label=f"{st['label']} (2-Pass)",
-            )
-
-            ax_flops.plot(
-                xs,
-                f_1p,
-                color=st["color"],
-                linestyle="--",
-                linewidth=st["lw"],
-                marker=st["marker"],
-                markerfacecolor="#FFFFFF",
-                markeredgewidth=1.4,
-                markersize=st["ms"],
-                alpha=0.80,
-                zorder=st["zorder"],
-                label=f"{st['label']} (1-Pass)",
-            )
-            ax_flops.plot(
-                xs,
-                f_2p,
-                color=st["color"],
-                linestyle="-",
-                linewidth=st["lw"],
-                marker=st["marker"],
-                markersize=st["ms"],
-                zorder=st["zorder"] + 2,
-                label=f"{st['label']} (2-Pass)",
-            )
-
-        for ax in (ax_vram, ax_flops):
-            ax.set_facecolor("#FFFFFF")
-            ax.set_box_aspect(subplot_aspect[1] / subplot_aspect[0])
-            ax.set_axisbelow(True)
-            ax.grid(
-                True,
-                which="major",
-                linestyle="--",
-                linewidth=0.75,
-                color="#E5E7EB",
-            )
-
-            for spine in ax.spines.values():
-                spine.set_visible(True)
-                spine.set_linewidth(1.1)
-                spine.set_color("#1F2937")
-
-            ax.set_xscale("log", base=2)
-            ax.xaxis.set_major_locator(ticker.FixedLocator(x_ticks))
-            ax.xaxis.set_major_formatter(
-                ticker.FixedFormatter([str(x) for x in x_ticks])
-            )
-            ax.xaxis.set_minor_locator(ticker.NullLocator())
-
-            if y_mode == "relative":
-                _, y_hi = ax.get_ylim()
-                ax.set_yticks([1.0 if t == 0 else t for t in ax.get_yticks() if 0 <= t <= y_hi])
-                ax.yaxis.set_major_formatter(
-                    ticker.FuncFormatter(lambda val, _: f"{val:g}×")
+            for sel in selectors:
+                rows = sorted(
+                    [r for r in plot_rows if r["selector_type"] == sel],
+                    key=lambda x: int(x["seq_len"]),
                 )
 
-            ax.tick_params(axis="both", which="major", labelsize=8.8, colors="#111827")
-            ax.set_xlabel("Sequence Length (S)", fontsize=10.0, fontweight="bold", labelpad=6)
-            ax.legend(
-                loc="upper left",
-                fontsize=7.8,
-                facecolor="#FFFFFF",
-                edgecolor="#D1D5DB",
-                framealpha=0.96,
-            )
+                v_ref = (
+                    float(rows[0]["autograd_2pass_bytes"])
+                    if y_mode == "relative"
+                    else float(1024**2)
+                )
+                f_ref = (
+                    float(rows[0]["total_2pass_flops"])
+                    if y_mode == "relative"
+                    else 1e9
+                )
 
-        if y_mode == "relative":
-            ref_s = x_ticks[0]
-            ax_vram.set_ylabel(
-                f"Training Memory Relative to 2-Pass at S = {ref_s}",
-                fontsize=9.0,
-                fontweight="bold",
-            )
-            ax_flops.set_ylabel(
-                f"Training Compute Relative to 2-Pass at S = {ref_s}",
-                fontsize=9.0,
-                fontweight="bold",
-            )
-        else:
-            b_sz = int(plot_rows[0]["batch_size"])
-            ax_vram.set_ylabel(
-                f"Training Memory (MiB, B={b_sz})",
-                fontsize=9.6,
-                fontweight="bold",
-            )
-            ax_flops.set_ylabel(
-                f"Training Compute (GFLOPs, B={b_sz})",
-                fontsize=9.6,
-                fontweight="bold",
-            )
+                xs = [int(r["seq_len"]) for r in rows]
+                st = style_map.get(sel, style_map["neural:MLP"])
 
-        if title:
-            fig.suptitle(title, fontsize=11.5, fontweight="bold", y=1.02)
+                v_1p = [float(r["autograd_1pass_bytes"]) / v_ref for r in rows]
+                v_2p = [float(r["autograd_2pass_bytes"]) / v_ref for r in rows]
+                f_1p = [float(r["total_1pass_flops"]) / f_ref for r in rows]
+                f_2p = [float(r["total_2pass_flops"]) / f_ref for r in rows]
 
-        fig.tight_layout()
-        if save_path is not None:
-            out_dir = os.path.dirname(save_path)
-            if out_dir:
-                os.makedirs(out_dir, exist_ok=True)
-            fig.savefig(save_path, dpi=dpi, bbox_inches="tight", facecolor="#FFFFFF")
+                all_vram_vals.extend(v_1p + v_2p)
+                all_flop_vals.extend(f_1p + f_2p)
 
-        if show:
-            plt.show()
-        else:
-            plt.close(fig)
+                if any(math.isfinite(v) for v in v_1p):
+                    ax_vram.plot(
+                        xs,
+                        v_1p,
+                        color=st["color"],
+                        linestyle="--",
+                        linewidth=st["lw"],
+                        marker=st["marker"],
+                        markerfacecolor="#FFFFFF",
+                        markeredgewidth=1.4,
+                        markersize=st["ms"],
+                        alpha=0.80,
+                        zorder=st["zorder"],
+                        label=f"{st['label']} (1-Pass)",
+                    )
+                ax_vram.plot(
+                    xs,
+                    v_2p,
+                    color=st["color"],
+                    linestyle="-",
+                    linewidth=st["lw"],
+                    marker=st["marker"],
+                    markersize=st["ms"],
+                    zorder=st["zorder"] + 2,
+                    label=f"{st['label']} (2-Pass)",
+                )
 
-        return fig
+                if any(math.isfinite(f) for f in f_1p):
+                    ax_flops.plot(
+                        xs,
+                        f_1p,
+                        color=st["color"],
+                        linestyle="--",
+                        linewidth=st["lw"],
+                        marker=st["marker"],
+                        markerfacecolor="#FFFFFF",
+                        markeredgewidth=1.4,
+                        markersize=st["ms"],
+                        alpha=0.80,
+                        zorder=st["zorder"],
+                        label=f"{st['label']} (1-Pass)",
+                    )
+                ax_flops.plot(
+                    xs,
+                    f_2p,
+                    color=st["color"],
+                    linestyle="-",
+                    linewidth=st["lw"],
+                    marker=st["marker"],
+                    markersize=st["ms"],
+                    zorder=st["zorder"] + 2,
+                    label=f"{st['label']} (2-Pass)",
+                )
+
+            for ax, y_vals in ((ax_vram, all_vram_vals), (ax_flops, all_flop_vals)):
+                ax.set_facecolor("#FFFFFF")
+                ax.set_box_aspect(subplot_aspect[1] / subplot_aspect[0])
+                ax.set_axisbelow(True)
+                ax.grid(
+                    True,
+                    which="major",
+                    linestyle="--",
+                    linewidth=0.75,
+                    color="#E5E7EB",
+                )
+
+                for spine in ax.spines.values():
+                    spine.set_visible(True)
+                    spine.set_linewidth(1.1)
+                    spine.set_color("#1F2937")
+
+                ax.set_xscale("log", base=2)
+                ax.xaxis.set_major_locator(ticker.FixedLocator(x_ticks))
+                ax.xaxis.set_major_formatter(
+                    ticker.FixedFormatter([str(x) for x in x_ticks])
+                )
+                ax.xaxis.set_minor_locator(ticker.NullLocator())
+
+                cls._configure_log2_y_axis(ax, y_vals, y_mode)
+
+                ax.tick_params(
+                    axis="both", which="major", labelsize=8.8, colors="#111827"
+                )
+                ax.set_xlabel(
+                    "Sequence Length (S)",
+                    fontsize=10.0,
+                    fontweight="bold",
+                    labelpad=6,
+                )
+                ax.legend(
+                    loc="upper left",
+                    fontsize=7.8,
+                    facecolor="#FFFFFF",
+                    edgecolor="#D1D5DB",
+                    framealpha=0.96,
+                )
+
+            if y_mode == "relative":
+                ref_s = x_ticks[0]
+                ax_vram.set_ylabel(
+                    f"Training Memory Relative to 2-Pass at S = {ref_s}",
+                    fontsize=9.0,
+                    fontweight="bold",
+                )
+                ax_flops.set_ylabel(
+                    f"Training Compute Relative to 2-Pass at S = {ref_s}",
+                    fontsize=9.0,
+                    fontweight="bold",
+                )
+            else:
+                b_sz = int(plot_rows[0]["batch_size"])
+                ax_vram.set_ylabel(
+                    f"Training Memory (MiB, B={b_sz})",
+                    fontsize=9.6,
+                    fontweight="bold",
+                )
+                ax_flops.set_ylabel(
+                    f"Training Compute (GFLOPs, B={b_sz})",
+                    fontsize=9.6,
+                    fontweight="bold",
+                )
+
+            if title:
+                fig.suptitle(title, fontsize=11.5, fontweight="bold", y=1.02)
+
+            fig.tight_layout()
+            if save_path is not None:
+                out_dir = os.path.dirname(save_path)
+                if out_dir:
+                    os.makedirs(out_dir, exist_ok=True)
+                fig.savefig(
+                    save_path, dpi=dpi, bbox_inches="tight", facecolor="#FFFFFF"
+                )
+
+            if show:
+                plt.show()
+            else:
+                plt.close(fig)
+
+            return fig
